@@ -26,9 +26,10 @@ export function ForecastBar({ departure, status, layer, hour, onLayer, onHour }:
 
   useEffect(() => {
     if (!playing) return;
-    let last = performance.now();
+    // Timed from the first frame: its timestamp can be earlier than performance.now() is here.
+    let last: number | undefined;
     let frame = requestAnimationFrame(function tick(now) {
-      const step = ((now - last) / 1000) * HOURS_PER_SECOND;
+      const step = ((now - (last ?? now)) / 1000) * HOURS_PER_SECOND;
       last = now;
       onHour((hour) => Math.min(MAX_HOUR, hour + step));
       frame = requestAnimationFrame(tick);
