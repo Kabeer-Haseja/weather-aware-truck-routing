@@ -55,6 +55,21 @@ class RecommendTests(SimpleTestCase):
     def test_no_travel_route_is_never_recommended(self):
         self.assertEqual(self.best(assessed("A", 1, *[L] * 9, N), assessed("B", 3, S))[0], "B")
 
+    def test_reason_compares_with_the_faster_route_it_beat(self):
+        calm = [assessed("B", 2, L), assessed("C", 3, L)]
+        name, reason = self.best(assessed("A", 1, N), *calm)
+        self.assertEqual(name, "B")
+        self.assertIn("Route A is faster but meets No Travel weather", reason)
+        self.assertIn(
+            "0 Severe miles, against 100 on Route A", self.best(assessed("A", 1, S), *calm)[1]
+        )
+
+    def test_reason_for_the_fastest_route(self):
+        reason = self.best(assessed("A", 1, L), assessed("B", 2, L))[1]
+        self.assertEqual(
+            reason, "Shortest travel time, with weather risk as low as any other route."
+        )
+
     def test_no_recommendation_when_every_route_is_blocked(self):
         self.assertIsNone(self.best(assessed("A", 1, N), assessed("B", 2, L, N))[0])
 

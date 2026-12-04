@@ -137,25 +137,32 @@ def recommend(routes: list[AssessedRoute]) -> tuple[AssessedRoute | None, str]:
         return None, "Every route meets No Travel weather. Delay this trip or change the load."
 
     best = open_routes[0]
-    if len(open_routes) == 1 and len(routes) > 1:
-        reason = "The only route that avoids No Travel weather."
-    elif len(open_routes) == 1:
+    fastest = min(routes, key=lambda route: route.route.seconds)
+    if len(routes) == 1:
         reason = "The only route available."
+    elif len(open_routes) == 1:
+        reason = "The only route that avoids No Travel weather."
     else:
-        (severe, high, average, _), other = best.rank, open_routes[1].rank
-        if severe != other[0]:
-            reason = f"Fewest Severe miles: {severe}, next best {other[0]}."
-        elif high != other[1]:
-            reason = f"Fewest High miles: {high}, next best {other[1]}."
-        elif average != other[2]:
-            reason = f"Lowest average risk: {average}, next best {other[2]}."
-        else:
-            reason = "Shortest travel time, with weather risk as low as any other route."
+        # Explain why it beats the fastest route or, if it is the fastest, the runner-up.
+        reason = _compare(best, open_routes[1] if best is fastest else fastest)
 
-    extra = round((best.route.seconds - min(r.route.seconds for r in routes)) / 60)
+    extra = round((best.route.seconds - fastest.route.seconds) / 60)
     if extra > 0:
         reason += f" Takes {_duration(extra)} longer than the fastest route."
     return best, reason
+
+
+def _compare(best: AssessedRoute, other: AssessedRoute) -> str:
+    if other.max_risk == Risk.NO_TRAVEL:
+        return f"Route {other.name} is faster but meets No Travel weather."
+    (severe, high, average, _), theirs = best.rank, other.rank
+    if severe != theirs[0]:
+        return f"{severe} Severe miles, against {theirs[0]} on Route {other.name}."
+    if high != theirs[1]:
+        return f"{high} High miles, against {theirs[1]} on Route {other.name}."
+    if average != theirs[2]:
+        return f"Average risk {average}, against {theirs[2]} on Route {other.name}."
+    return "Shortest travel time, with weather risk as low as any other route."
 
 
 def _duration(minutes: int) -> str:
