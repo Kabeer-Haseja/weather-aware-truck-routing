@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: weather-aware-truck-routing
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt && npm ci --prefix frontend --include=dev && npm run build --prefix frontend
+    # One worker, so every request shares the in-memory cache.
+    startCommand: gunicorn --chdir backend config.wsgi --workers 1 --threads 8 --timeout 90
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.12
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: OPEN_METEO_API_KEY # optional, lifts the free weather limit
+        sync: false
