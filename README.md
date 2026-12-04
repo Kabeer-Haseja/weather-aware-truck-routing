@@ -2,6 +2,8 @@
 
 Helps a truck driver pick the safest of three routes, using the weather forecast for the moment the truck reaches each point, the load weight and the travel time.
 
+**Live app:** https://weather-aware-truck-routing-wine-omega.vercel.app
+
 Built with React, MapLibre and Django. No API keys or database are needed.
 
 ## Run it
