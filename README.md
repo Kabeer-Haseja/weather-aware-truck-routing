@@ -10,7 +10,7 @@ Requires Python 3.12+ and Node 20.19+.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r backend/requirements.txt
+.venv/bin/pip install -r requirements.txt
 npm ci --prefix frontend
 npm run build --prefix frontend
 .venv/bin/python backend/manage.py runserver
@@ -20,7 +20,7 @@ Open http://localhost:8000. For live reloading, also run `npm run dev --prefix f
 
 Tests: `cd backend && ../.venv/bin/python manage.py test`
 
-To host it, create a Render Blueprint from this repository; `render.yaml` has the settings.
+To host it, import this repository into Vercel; `vercel.json` has the settings.
 
 ## How it works
 

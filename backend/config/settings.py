@@ -11,9 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = os.environ.get("DEBUG", "0") == "1"
 # Nothing is signed with this key (no sessions, no CSRF cookies); Django only requires one to exist.
 SECRET_KEY = os.environ.get("SECRET_KEY", "unused-stateless-app")
-ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
-if render_host := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
-    ALLOWED_HOSTS.append(render_host)
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,.vercel.app").split(",")
 
 INSTALLED_APPS = ["planner"]
 MIDDLEWARE = [
